@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Harry McGovern · The Dock</title>
+  <meta name="description" content="A quiet dock on a pixel lake. Cast a line and catch a story: experiences, readings, projects and more.">
+  <meta name="theme-color" content="#121842">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23121842'/%3E%3Cpath fill='%23f5b83a' d='M5 6h6v1h1v1h1v1h-1v1h-1v1H5v-1H4V7h1z'/%3E%3Cpath fill='%23e8572e' d='M2 6h2v5H2z'/%3E%3Cpath fill='%231b1b2a' d='M10 8h1v1h-1z'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="scene" aria-label="A pixel-art lake at dusk. An old fisherman stands on a dock with his cat while fish swim below. Use the Log button to browse everything."></canvas>
+
+  <header id="title">
+    <h1>Harry McGovern</h1>
+    <p>cast a line · catch a story</p>
+  </header>
+
+  <nav id="hud" aria-label="Controls">
+    <button id="log-btn" class="px-btn" title="Fisherman’s Log (L)">
+      <span class="ico" aria-hidden="true">▤</span><span class="lbl">Log</span><span id="log-count" class="count">0/0</span>
+    </button>
+    <button id="time-btn" class="px-btn" title="Change the time of day (T)">
+      <span class="ico" aria-hidden="true">☀</span><span class="lbl">day</span>
+    </button>
+    <button id="sound-btn" class="px-btn" title="Sound (M)" aria-label="Toggle sound" aria-pressed="true">
+      <span class="ico" aria-hidden="true">♪</span>
+    </button>
+  </nav>
+
+  <div id="tip" class="tip" hidden></div>
+  <div id="speech" class="speech" hidden role="status" aria-live="polite"></div>
+  <div id="hint" aria-live="polite"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <div id="card-wrap" hidden>
+    <article id="card" class="px-frame" role="dialog" aria-modal="true" aria-labelledby="card-title">
+      <header class="card-head">
+        <div class="card-pic-box"><canvas id="card-pic" width="20" height="20"></canvas></div>
+        <div class="card-id">
+          <div class="kicker"><span id="card-new" class="new">NEW!</span> Caught</div>
+          <div id="card-species" class="species">Salmon</div>
+          <div id="card-cat" class="cat">Experience</div>
+        </div>
+        <button id="card-x" class="x" aria-label="Close">×</button>
+      </header>
+      <div id="card-body" class="card-body"></div>
+      <footer class="card-foot">
+        <div>
+          <p id="card-flavor" class="flavor"></p>
+          <p id="card-when" class="when"></p>
+        </div>
+        <button id="card-release" class="px-btn primary">Release ↩</button>
+      </footer>
+    </article>
+  </div>
+
+  <aside id="log" class="px-frame" hidden aria-label="Fisherman's Log">
+    <header class="log-head">
+      <div>
+        <h2>Fisherman’s Log</h2>
+        <div class="progress" id="log-progress"><span></span></div>
+        <small id="log-progress-label"></small>
+      </div>
+      <button id="log-close" class="x" aria-label="Close log">×</button>
+    </header>
+    <div id="log-list" class="log-list"></div>
+    <footer class="log-foot">
+      <button id="log-reveal" class="px-btn small">Skip the fishing: reveal everything</button>
+      <button id="log-reset" class="px-btn small ghost">Start over</button>
+    </footer>
+  </aside>
+
+  <noscript>
+    <div class="noscript">This dock needs JavaScript to fish. Everything on the site is also in <code>js/content.js</code>.</div>
+  </noscript>
+
+  <script src="js/content.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
