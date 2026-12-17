@@ -14,9 +14,13 @@
 </head>
 <body>
   <main>
-    <h1>Harry McGovern</h1>
+    <h1>Harry <span id="surname">McGovern</span></h1>
 
     <canvas id="game" aria-label="Fish Run: press space to start, then hold the up and down arrows to dodge. Swim far enough to meet someone."></canvas>
+    <div id="pad" aria-hidden="true">
+      <button type="button" data-dir="up" tabindex="-1">&#9650;&#xFE0E;</button>
+      <button type="button" data-dir="down" tabindex="-1">&#9660;&#xFE0E;</button>
+    </div>
 
     <div id="dialog" hidden aria-live="polite">
       <span class="who">OLD OCTOPUS</span>
@@ -29,7 +33,7 @@
         <h2>Education</h2>
         <p class="entry" data-reveal="harvard" hidden>
           <a class="org" href="https://www.harvard.edu"><img src="assets/logos/harvard.png" alt="" width="16" height="16"><span>Harvard University</span></a>
-          <span class="detail">Economics</span>
+          <span class="detail">Bachelor of Arts</span>
         </p>
         <p class="entry" data-reveal="exeter" hidden>
           <a class="org" href="https://www.exeter.edu"><img src="assets/logos/exeter.svg" alt="" width="16" height="16"><span>Phillips Exeter Academy</span></a>

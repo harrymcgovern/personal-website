@@ -92,20 +92,20 @@
     '.......XXXX...............',
     '........XX................',
   ]);
-  const EMAIL = ['harry.mcgovern', 'gmail.com'].join('@');
+  const EMAIL = ['harrymcgovern', 'college.harvard.edu'].join('@');
 
   // ---- the octopus's lines; `reveal` unlocks an entry on the page ----
   const SCRIPT = [
     { text: 'OH! A VISITOR. FEW FISH SWIM THIS FAR.' },
     { text: "YOU MUST BE LOOKING FOR HARRY. I'VE KNOWN HIM FOR YEARS." },
     { text: 'BEFORE COLLEGE HE WAS AT PHILLIPS EXETER ACADEMY. HE READ A LOT OF LATIN AND GREEK THERE.', reveal: 'exeter' },
-    { text: 'NOW HE IS AN UNDERGRADUATE AT HARVARD UNIVERSITY, STUDYING ECONOMICS.', reveal: 'harvard' },
+    { text: 'NOW HE IS AN UNDERGRADUATE AT HARVARD UNIVERSITY.', reveal: 'harvard' },
     { text: 'SINCE 2020 HE HAS BEEN PRESIDENT OF THE FIRST NIGHT PROJECT.', reveal: 'firstnight' },
     { text: 'IN 2025 HE WAS A Z FELLOW.', reveal: 'zfellows' },
     { text: "THAT'S ALL I KNOW. NOW SWIM ON, LITTLE FISH." },
   ];
   const WHALE_SCRIPT = [
-    { text: 'HELLO THERE, LITTLE FISH! 500? THAT IS A VERY LONG SWIM.' },
+    { text: 'HELLO THERE, LITTLE FISH! 300? THAT IS A VERY LONG SWIM.' },
     { text: 'HARRY ASKED ME TO PASS SOMETHING ALONG TO ANYONE WHO MADE IT THIS FAR.' },
     { text: 'YOU CAN WRITE TO HIM AT ' + EMAIL.toUpperCase(), reveal: 'email' },
     { text: 'HE WOULD LOVE TO HEAR FROM YOU. SAFE SWIMMING!' },
@@ -114,7 +114,7 @@
   // creatures met along the way, in order
   const MEETS = [
     { at: 127, name: 'OLD OCTOPUS', script: SCRIPT, frames: OCTO, y: 16, stop: 120, bob: 2 },
-    { at: 500, name: 'FRIENDLY WHALE', script: WHALE_SCRIPT, frames: [WHALE], y: 14, stop: 128, bob: 1.5, spout: true },
+    { at: 300, name: 'FRIENDLY WHALE', script: WHALE_SCRIPT, frames: [WHALE], y: 14, stop: 128, bob: 1.5, spout: true },
   ];
 
   const FONT = {
@@ -153,11 +153,12 @@
   let state = 'idle', t = 0, deadAt = 0;
   let fish, obstacles, bubbles, speed, dist, nextGap, groundOff;
   let nextMeet = 0, octo = null;
+  let drops = [], leap = null, leapArmed = true;
 
   function reset() {
     fish = { x: 14, y: ((TOP + GROUND) / 2 - 4) | 0, vy: 0, w: 13, h: 8 };
-    obstacles = []; bubbles = []; octo = null; nextMeet = 0;
-    speed = 85; dist = 0; nextGap = 90; groundOff = 0;
+    obstacles = []; bubbles = []; octo = null; // nextMeet persists: each creature only appears once per page load
+    speed = 75; dist = 0; nextGap = 90; groundOff = 0;
   }
   reset();
 
@@ -217,7 +218,7 @@
     const bottom = () => {
       const k = Math.random();
       if (k < 0.5) {
-        const tall = 10 + ((Math.random() * Math.min(26, 10 + score / 15)) | 0);
+        const tall = 8 + ((Math.random() * Math.min(20, 8 + score / 20)) | 0);
         const n = 1 + ((Math.random() * 3) | 0);
         return { type: 'weed', x, y: GROUND - tall, w: n * 4 - 1, h: tall, n, seed: Math.random() * 6 };
       }
@@ -226,13 +227,13 @@
     };
     const hook = len => ({ type: 'hook', x, y: 0, w: 4, h: len });
 
-    if (score > 60 && r < 0.3) {
-      obstacles.push(hook(14 + ((Math.random() * Math.min(28, 10 + score / 12)) | 0)));
-    } else if (score > 140 && r < 0.45) {
+    if (score > 80 && r < 0.25) {
+      obstacles.push(hook(12 + ((Math.random() * Math.min(22, 8 + score / 15)) | 0)));
+    } else if (score > 170 && r < 0.38) {
       obstacles.push({ type: 'jelly', x, y0: 16 + Math.random() * 22, y: 0, w: 7, h: 7, ph: Math.random() * 6 });
-    } else if (score > 220 && r < 0.6) {
+    } else if (score > 240 && r < 0.48) {
       // a gate: hook above, seaweed below, with a gap to thread
-      const gap = Math.max(14, 22 - score / 80);
+      const gap = Math.max(20, 28 - score / 80);
       const gy = TOP + 4 + Math.random() * (GROUND - TOP - gap - 8);
       obstacles.push(hook(Math.round(gy)));
       const tall = Math.round(GROUND - gy - gap);
@@ -240,11 +241,11 @@
     } else {
       obstacles.push(bottom());
     }
-    nextGap = 40 + speed * 0.25 + Math.random() * 50;
+    nextGap = 60 + speed * 0.3 + Math.random() * 60;
   }
 
   function hit(o) {
-    const a = { x: fish.x + 2, y: fish.y + 1, w: fish.w - 3, h: fish.h - 2 };
+    const a = { x: fish.x + 3, y: fish.y + 2, w: fish.w - 5, h: fish.h - 4 };
     const b = o.type === 'hook' ? { x: o.x, y: 0, w: 4, h: o.h } : { x: o.x + 1, y: o.y + 1, w: o.w - 2, h: o.h - 1 };
     return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
   }
@@ -253,6 +254,9 @@
     t += dt;
     bubbles.forEach(b => { b.y -= b.v * dt; b.x -= (state === 'run' ? speed * 0.25 : 0) * dt; });
     bubbles = bubbles.filter(b => b.y > 4);
+    drops.forEach(d => { d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 160 * dt; });
+    drops = drops.filter(d => d.y < 5 || d.vy < 0);
+    if (state === 'leap') { leapFrame(); return; }
     if (state === 'talk') {
       // hold still, face the octopus
       fish.y += ((octo.y + octo.m.frames[0].length) - (fish.y + 4)) * Math.min(1, dt * 3);
@@ -261,7 +265,7 @@
     if (state !== 'run' && state !== 'meet' && state !== 'leave') return;
 
     const moving = state !== 'meet' || !octo || octo.x > octo.stop;
-    if (state === 'run') speed = Math.min(210, speed + dt * 2.6);
+    if (state === 'run') speed = Math.min(160, speed + dt * 1.6);
     const dx = moving ? speed * dt : 0;
     if (state !== 'meet') dist += dx;
     groundOff = (groundOff + dx) % 16;
@@ -281,10 +285,13 @@
     }
 
     const want = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
-    fish.vy += (want * 70 - fish.vy) * Math.min(1, dt * 12);
+    fish.vy += (want * 80 - fish.vy) * Math.min(1, dt * 12);
     fish.y += fish.vy * dt;
     if (fish.y < TOP) { fish.y = TOP; fish.vy = 0; }
     if (fish.y > GROUND - fish.h) { fish.y = GROUND - fish.h; fish.vy = 0; }
+
+    if (fish.y > TOP + 6 || !keys.up) leapArmed = true;
+    if (state === 'run' && keys.up && fish.y <= TOP && leapArmed && !obstacles.some(hit)) { startLeap(); return; }
 
     obstacles.forEach(o => { if (o.type === 'jelly') o.y = o.y0 + Math.sin(t * 2 + o.ph) * 6; });
 
@@ -355,9 +362,13 @@
       }
     }
 
+    // splash
+    g.fillStyle = ink;
+    drops.forEach(d => g.fillRect(Math.round(d.x), Math.round(d.y), 1, 1));
+
     // fish
     const spr = FISH[state === 'over' ? 0 : frame];
-    draw(spr, Math.round(fish.x), Math.round(fish.y), state === 'over');
+    if (state !== 'leap') draw(spr, Math.round(fish.x), Math.round(fish.y), state === 'over');
 
     // HUD
     const score = String(Math.floor(dist / 7)).padStart(5, '0');
@@ -365,7 +376,7 @@
     text(hud, W - textWidth(hud) - 2, 7);
     if (state === 'idle') {
       const m = touch ? 'TAP TO SWIM' : 'PRESS SPACE TO SWIM';
-      const m2 = touch ? 'HOLD ABOVE OR BELOW THE FISH' : 'UP AND DOWN TO DODGE';
+      const m2 = touch ? 'USE THE ARROWS TO DODGE' : 'UP AND DOWN TO DODGE';
       text(m, ((W - textWidth(m)) / 2) | 0, 22);
       text(m2, ((W - textWidth(m2)) / 2) | 0, 30);
     } else if (state === 'over') {
@@ -376,6 +387,59 @@
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(buf, 0, 0, canvas.width, canvas.height);
+  }
+
+  // ---- the leap: out of the water, into "McGovern", and back ----
+  const surname = document.getElementById('surname');
+  const fly = document.createElement('canvas');
+  fly.id = 'fly'; fly.width = 13; fly.height = 8; fly.hidden = true; fly.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(fly);
+  const fg = fly.getContext('2d');
+  const UP = 0.55, DOWN = 0.75;
+
+  function splash(x) {
+    for (let i = 0; i < 9; i++) drops.push({ x: x + (i - 4) * 0.8, y: 3, vx: (i - 4) * 7, vy: -26 - (i % 3) * 9 });
+  }
+  function startLeap() {
+    if (!surname) return;
+    state = 'leap'; leapArmed = false;
+    leap = { t0: t, bonked: false };
+    splash(fish.x + 6);
+    fly.hidden = false;
+    leapFrame();
+  }
+  // point on / direction of a quadratic bezier
+  const bez = (a, b, c, p) => ({
+    x: (1 - p) * (1 - p) * a.x + 2 * (1 - p) * p * b.x + p * p * c.x,
+    y: (1 - p) * (1 - p) * a.y + 2 * (1 - p) * p * b.y + p * p * c.y,
+    a: Math.atan2(2 * (1 - p) * (b.y - a.y) + 2 * p * (c.y - b.y), 2 * (1 - p) * (b.x - a.x) + 2 * p * (c.x - b.x)),
+  });
+  function leapFrame() {
+    const r = canvas.getBoundingClientRect(), k = r.width / W;
+    const n = surname.getBoundingClientRect();
+    const home = { x: r.left + (fish.x + 6.5) * k, y: r.top + (TOP + 4) * k };
+    const word = { x: n.left + n.width * 0.4, y: n.bottom - n.height * 0.05 };
+    const u = t - leap.t0;
+    let pos;
+    if (u < UP) {
+      const p = 1 - (1 - u / UP) ** 2; // bursts out, slows as it rises
+      pos = bez(home, { x: home.x + (word.x - home.x) * 0.15, y: word.y + 30 }, word, p);
+    } else {
+      if (!leap.bonked) { leap.bonked = true; surname.classList.remove('bonk'); void surname.offsetWidth; surname.classList.add('bonk'); }
+      const p = Math.min(1, (u - UP) / DOWN) ** 2; // tumbles back down
+      pos = bez(word, { x: word.x + (home.x - word.x) * 0.4, y: word.y - 40 }, home, p);
+      if (u >= UP + DOWN) {
+        fly.hidden = true; leap = null; splash(fish.x + 6);
+        fish.y = TOP + 1; fish.vy = 40; state = 'run';
+        return;
+      }
+    }
+    const ink = getComputedStyle(document.documentElement).getPropertyValue('--text').trim() || '#111';
+    const spr = FISH[((t * 10) | 0) % 2];
+    fg.clearRect(0, 0, 13, 8); fg.fillStyle = ink;
+    spr.forEach((row, y) => row.forEach((on, x) => on && fg.fillRect(x, y, 1, 1)));
+    fly.style.width = 13 * k + 'px'; fly.style.height = 8 * k + 'px';
+    fly.style.transform = `translate(${pos.x - 6.5 * k}px, ${pos.y - 4 * k}px) rotate(${pos.a}rad)`;
   }
 
   function fit() {
@@ -392,7 +456,7 @@
   addEventListener('keydown', e => {
     if (typing(e)) return;
     if (e.code === 'ArrowUp' || e.code === 'ArrowDown') {
-      if (state === 'idle' || state === 'run') e.preventDefault();
+      if (state === 'idle' || state === 'run' || state === 'leap') e.preventDefault();
       keys[e.code === 'ArrowUp' ? 'up' : 'down'] = true;
       if (state === 'idle') start();
     }
@@ -420,6 +484,22 @@
   const release = e => { if (pointer === e.pointerId) { pointer = null; keys.up = keys.down = false; } };
   canvas.addEventListener('pointerup', release);
   canvas.addEventListener('pointercancel', release);
+
+  // on-screen arrow buttons (shown on touch devices)
+  document.querySelectorAll('#pad button').forEach(btn => {
+    const dir = btn.dataset.dir;
+    const off = () => { btn.classList.remove('on'); keys[dir] = false; };
+    btn.addEventListener('pointerdown', e => {
+      e.preventDefault(); btn.setPointerCapture(e.pointerId);
+      if (state === 'over' || state === 'talk') { start(); return; }
+      if (state === 'idle') start();
+      btn.classList.add('on'); keys[dir] = true;
+    });
+    btn.addEventListener('pointerup', off);
+    btn.addEventListener('pointercancel', off);
+    btn.addEventListener('lostpointercapture', off);
+    btn.addEventListener('contextmenu', e => e.preventDefault());
+  });
 
   let last = performance.now();
   (function loop(now) {

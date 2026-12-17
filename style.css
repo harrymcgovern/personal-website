@@ -37,6 +37,29 @@ footer a:hover { color: var(--link-hover); }
   image-rendering: pixelated; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
 
+/* the fish leaps out of the game and bonks the surname */
+#surname { display: inline-block; transform-origin: 50% 100%; }
+#surname.bonk { animation: bonk 0.55s ease-out; }
+@keyframes bonk {
+  0% { transform: none; }
+  25% { transform: translateY(-7px) rotate(-4deg); }
+  55% { transform: translateY(2px) rotate(2deg); }
+  80% { transform: translateY(-1px) rotate(-0.5deg); }
+  100% { transform: none; }
+}
+#fly { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 10; image-rendering: pixelated; }
+
+/* on-screen arrows, touch devices only */
+#pad { display: none; gap: 12px; margin-top: 12px; }
+@media (pointer: coarse) { #pad { display: flex; } }
+#pad button {
+  flex: 1; height: 56px; border: 3px solid var(--text); box-shadow: 4px 4px 0 var(--underline);
+  background: var(--bg); color: var(--text); font-size: 18px; line-height: 1; border-radius: 0;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent; cursor: pointer;
+}
+#pad button.on { background: var(--text); color: var(--bg); box-shadow: 1px 1px 0 var(--underline); transform: translate(3px, 3px); }
+
 /* retro dialogue box */
 #dialog {
   position: relative; margin-top: 16px; padding: 20px 18px 18px;
