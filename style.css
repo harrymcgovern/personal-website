@@ -71,7 +71,7 @@ footer a:hover { color: var(--link-hover); }
   position: absolute; top: -11px; left: 12px; padding: 0 8px;
   background: var(--bg); font-size: 10px; line-height: 18px;
 }
-#dialog p { margin: 0; min-height: 44px; }
+#dialog p { margin: 0; min-height: 44px; white-space: pre-line; overflow-wrap: anywhere; }
 #dialog .next { position: absolute; right: 12px; bottom: 8px; font-size: 9px; visibility: hidden; }
 #dialog.done .next { visibility: visible; animation: blink 0.8s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
@@ -87,5 +87,6 @@ main p.entry { margin: 8px 0 0; font-size: 16px; line-height: 1.7; }
 
 @media (max-width: 520px) {
   #dialog { font-size: 9px; padding: 18px 14px 16px; }
+  #dialog p { font-size: 11px; line-height: 2; }
   .entry .detail { display: block; margin-left: 22px; }
 }

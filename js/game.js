@@ -107,7 +107,7 @@
   const WHALE_SCRIPT = [
     { text: 'HELLO THERE, LITTLE FISH! 300? THAT IS A VERY LONG SWIM.' },
     { text: 'HARRY ASKED ME TO PASS SOMETHING ALONG TO ANYONE WHO MADE IT THIS FAR.' },
-    { text: 'YOU CAN WRITE TO HIM AT ' + EMAIL.toUpperCase(), reveal: 'email' },
+    { text: 'YOU CAN WRITE TO HIM AT:\n' + EMAIL.toUpperCase().replace('@', '@\u200B'), reveal: 'email' }, // own line; may break after @ on narrow screens
     { text: 'HE WOULD LOVE TO HEAR FROM YOU. SAFE SWIMMING!' },
   ];
 
