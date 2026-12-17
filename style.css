@@ -1,0 +1,68 @@
+:root { color-scheme: light; --bg: #fff; --text: #111; --link: #333; --link-hover: #000; --underline: #d0d0d0; --footer: #666; --hover: #f0f0f0; }
+:root[data-theme="dark"] { color-scheme: dark; --bg: #111; --text: #eee; --link: #ddd; --link-hover: #fff; --underline: #777; --footer: #aaa; --hover: #252525; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) { color-scheme: dark; --bg: #111; --text: #eee; --link: #ddd; --link-hover: #fff; --underline: #777; --footer: #aaa; --hover: #252525; }
+}
+
+html, body { margin: 0; min-height: 100%; background: var(--bg); transition: background-color .48s; }
+main {
+  box-sizing: border-box; width: 640px; max-width: calc(100% - 40px); margin: 0 auto; padding: 48px 0;
+  color: var(--text); font-family: Georgia, "Times New Roman", serif; transition: color .48s;
+}
+h1 { margin: 0; font-size: 24px; font-weight: 400; line-height: 1.2; }
+main p { margin: 24px 0 0; font-size: 16px; line-height: 1.7; }
+
+a.org {
+  color: var(--link); text-decoration: underline; text-decoration-color: var(--underline); text-underline-offset: 2px;
+  transition: color .48s, text-decoration-color .48s;
+}
+a.org:hover { color: var(--link-hover); }
+a.org img {
+  display: inline-block; width: 16px; height: 16px; margin: 0 0.3rem 0 0.15rem;
+  vertical-align: -0.125em; border-radius: 2px; object-fit: contain;
+}
+
+footer { display: flex; align-items: center; gap: 12px; margin-top: 36px; font-size: 14px; color: var(--footer); }
+footer a { color: var(--footer); text-decoration: underline; text-decoration-color: var(--underline); text-underline-offset: 2px; }
+footer a:hover { color: var(--link-hover); }
+#theme {
+  margin-left: auto; padding: 6px; border: 0; border-radius: 6px; background: none;
+  color: var(--footer); cursor: pointer; line-height: 0;
+}
+#theme:hover { background: var(--hover); color: var(--link-hover); }
+#theme svg { width: 15px; height: 15px; }
+
+#game {
+  display: block; width: 100%; aspect-ratio: 213 / 64; margin-top: 28px;
+  image-rendering: pixelated; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+
+/* retro dialogue box */
+#dialog {
+  position: relative; margin-top: 16px; padding: 20px 18px 18px;
+  border: 3px solid var(--text); box-shadow: 4px 4px 0 var(--underline);
+  font-family: "Press Start 2P", ui-monospace, monospace; font-size: 11px; line-height: 2; color: var(--text);
+  cursor: pointer; user-select: none; image-rendering: pixelated;
+}
+#dialog .who {
+  position: absolute; top: -11px; left: 12px; padding: 0 8px;
+  background: var(--bg); font-size: 10px; line-height: 18px;
+}
+#dialog p { margin: 0; min-height: 44px; }
+#dialog .next { position: absolute; right: 12px; bottom: 8px; font-size: 9px; visibility: hidden; }
+#dialog.done .next { visibility: visible; animation: blink 0.8s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* revealed info */
+#info { margin-top: 32px; }
+#info h2 { margin: 24px 0 0; font-size: 16px; font-weight: 400; color: var(--footer); }
+#info [data-group]:first-child h2 { margin-top: 0; }
+main p.entry { margin: 8px 0 0; font-size: 16px; line-height: 1.7; }
+.entry .detail { color: var(--footer); margin-left: 6px; }
+.entry.new { animation: reveal 0.9s steps(6); }
+@keyframes reveal { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+
+@media (max-width: 520px) {
+  #dialog { font-size: 9px; padding: 18px 14px 16px; }
+  .entry .detail { display: block; margin-left: 22px; }
+}
