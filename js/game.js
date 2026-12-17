@@ -79,7 +79,20 @@
       '...X.......X...',
     ]),
   ];
-  const MEET_AT = 127;
+  const WHALE = sprite([
+    '......XXXXXXXXXX.......XX.',
+    '....XXXXXXXXXXXXXX....XXX.',
+    '..XXXXXXXXXXXXXXXXXX.XXXX.',
+    '.XXX.XXXXXXXXXXXXXXXXXXX..',
+    'XXXXXXXXXXXXXXXXXXXXXXX...',
+    'XXXXXXXXXXXXXXXXXXXXXX....',
+    'XXXXXXXXXXXXXXXXXXXXX.....',
+    '.X.....XXXXXXXXXXXX.......',
+    '..XXXXXXXXXXXXXXXX........',
+    '.......XXXX...............',
+    '........XX................',
+  ]);
+  const EMAIL = ['harry.mcgovern', 'gmail.com'].join('@');
 
   // ---- the octopus's lines; `reveal` unlocks an entry on the page ----
   const SCRIPT = [
@@ -90,6 +103,18 @@
     { text: 'SINCE 2020 HE HAS BEEN PRESIDENT OF THE FIRST NIGHT PROJECT.', reveal: 'firstnight' },
     { text: 'IN 2025 HE WAS A Z FELLOW.', reveal: 'zfellows' },
     { text: "THAT'S ALL I KNOW. NOW SWIM ON, LITTLE FISH." },
+  ];
+  const WHALE_SCRIPT = [
+    { text: 'HELLO THERE, LITTLE FISH! 500? THAT IS A VERY LONG SWIM.' },
+    { text: 'HARRY ASKED ME TO PASS SOMETHING ALONG TO ANYONE WHO MADE IT THIS FAR.' },
+    { text: 'YOU CAN WRITE TO HIM AT ' + EMAIL.toUpperCase(), reveal: 'email' },
+    { text: 'HE WOULD LOVE TO HEAR FROM YOU. SAFE SWIMMING!' },
+  ];
+
+  // creatures met along the way, in order
+  const MEETS = [
+    { at: 127, name: 'OLD OCTOPUS', script: SCRIPT, frames: OCTO, y: 16, stop: 120, bob: 2 },
+    { at: 500, name: 'FRIENDLY WHALE', script: WHALE_SCRIPT, frames: [WHALE], y: 14, stop: 128, bob: 1.5, spout: true },
   ];
 
   const FONT = {
@@ -127,11 +152,11 @@
   try { localStorage.removeItem('fishrun.hi'); } catch (e) {}
   let state = 'idle', t = 0, deadAt = 0;
   let fish, obstacles, bubbles, speed, dist, nextGap, groundOff;
-  let met = false, octo = null;
+  let nextMeet = 0, octo = null;
 
   function reset() {
     fish = { x: 14, y: ((TOP + GROUND) / 2 - 4) | 0, vy: 0, w: 13, h: 8 };
-    obstacles = []; bubbles = []; octo = null; met = false;
+    obstacles = []; bubbles = []; octo = null; nextMeet = 0;
     speed = 85; dist = 0; nextGap = 90; groundOff = 0;
   }
   reset();
@@ -150,6 +175,7 @@
     function reveal(key, fresh) {
       const el = document.querySelector('[data-reveal="' + key + '"]');
       if (!el) return;
+      if (key === 'email') { const a = el.querySelector('a'); a.href = 'mailto:' + EMAIL; a.querySelector('span').textContent = EMAIL; }
       el.hidden = false;
       if (fresh) { el.classList.remove('new'); void el.offsetWidth; el.classList.add('new'); }
       const group = el.closest('[data-group]');
@@ -166,17 +192,18 @@
         if (shown >= full.length) { clearInterval(timer); box.classList.add('done'); }
       }, 28);
     }
+    let script = [];
     function line() {
-      const l = SCRIPT[i];
+      const l = script[i];
       full = l.text; type();
       if (l.reveal) reveal(l.reveal, true);
     }
     return {
-      open() { i = 0; box.hidden = false; line(); },
+      open(m) { script = m.script; i = 0; box.querySelector('.who').textContent = m.name; box.hidden = false; line(); },
       advance() {
         if (shown < full.length) { clearInterval(timer); shown = full.length; out.textContent = full; box.classList.add('done'); return; }
         i++;
-        if (i >= SCRIPT.length) { box.hidden = true; state = 'leave'; return; }
+        if (i >= script.length) { box.hidden = true; state = 'leave'; return; }
         line();
       },
     };
@@ -228,7 +255,7 @@
     bubbles = bubbles.filter(b => b.y > 4);
     if (state === 'talk') {
       // hold still, face the octopus
-      fish.y += ((octo.y + 10) - (fish.y + 4)) * Math.min(1, dt * 3);
+      fish.y += ((octo.y + octo.m.frames[0].length) - (fish.y + 4)) * Math.min(1, dt * 3);
       return;
     }
     if (state !== 'run' && state !== 'meet' && state !== 'leave') return;
@@ -239,13 +266,13 @@
     if (state !== 'meet') dist += dx;
     groundOff = (groundOff + dx) % 16;
 
-    if (state === 'run' && !met && dist / 7 >= MEET_AT) { state = 'meet'; met = true; }
+    if (state === 'run' && nextMeet < MEETS.length && dist / 7 >= MEETS[nextMeet].at) { state = 'meet'; dist = MEETS[nextMeet].at * 7; }
     if (state === 'meet') {
-      if (!octo && obstacles.length === 0) octo = { x: W + 2, y: 16, stop: 120 };
+      if (!octo && obstacles.length === 0) { const m = MEETS[nextMeet++]; octo = { m, x: W + 2, y: m.y, stop: m.stop }; }
       if (octo) {
         octo.x = Math.max(octo.stop, octo.x - dx);
-        octo.y = 16 + Math.sin(t * 2) * 2;
-        if (octo.x <= octo.stop) { state = 'talk'; keys.up = keys.down = false; talk.open(); return; }
+        octo.y = octo.m.y + Math.sin(t * 2) * octo.m.bob;
+        if (octo.x <= octo.stop) { state = 'talk'; keys.up = keys.down = false; talk.open(octo.m); return; }
       }
     }
     if (state === 'leave') {
@@ -318,7 +345,15 @@
     }
 
     // octopus
-    if (octo) draw(OCTO[((t * 3) | 0) % 2], Math.round(octo.x), Math.round(octo.y), false, 2);
+    if (octo) {
+      const fr = octo.m.frames;
+      const ox = Math.round(octo.x), oy = Math.round(octo.y);
+      draw(fr[((t * 3) | 0) % fr.length], ox, oy, false, 2);
+      if (octo.m.spout) { // little water spout from the blowhole
+        const p = (t * 1.5) % 1, sx = ox + 20, top = oy - 2 - Math.round(p * 8);
+        if (p < 0.8) { g.fillRect(sx, top, 2, 2); g.fillRect(sx - 3, top + 2, 1, 1); g.fillRect(sx + 4, top + 2, 1, 1); g.fillRect(sx, top + 4, 2, 1); }
+      }
+    }
 
     // fish
     const spr = FISH[state === 'over' ? 0 : frame];

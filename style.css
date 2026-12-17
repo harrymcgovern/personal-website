@@ -9,7 +9,7 @@ main {
   box-sizing: border-box; width: 640px; max-width: calc(100% - 40px); margin: 0 auto; padding: 48px 0;
   color: var(--text); font-family: Georgia, "Times New Roman", serif; transition: color .48s;
 }
-h1 { margin: 0; font-size: 24px; font-weight: 400; line-height: 1.2; }
+h1 { margin: 0; font-family: "EB Garamond", Garamond, "Adobe Garamond Pro", Georgia, serif; font-size: 28px; font-weight: 400; line-height: 1.2; }
 main p { margin: 24px 0 0; font-size: 16px; line-height: 1.7; }
 
 a.org {
